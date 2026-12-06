@@ -1,0 +1,63 @@
+import { z } from 'zod';
+
+/** Empty strings in .env ("DB_USER=") mean "not set". */
+const optional = z
+  .string()
+  .optional()
+  .transform((v) => (v && v.trim() ? v.trim() : undefined));
+
+const bool = z
+  .enum(['true', 'false'])
+  .default('false')
+  .transform((v) => v === 'true');
+
+export const envSchema = z
+  .object({
+    NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+    PORT: z.coerce.number().int().positive().default(8041),
+
+    DB_HOST: z.string().default('localhost'),
+    DB_PORT: z.coerce.number().int().positive().default(5432),
+    DB_NAME: z.string().default('prodstudio_nest_dev'),
+    DB_USER: optional,
+    DB_PASSWORD: optional,
+    DB_SSL: bool,
+    DB_POOL_MAX: z.coerce.number().int().positive().default(10),
+
+    AUTH_MODE: z.enum(['dev', 'aava']).default('dev'),
+    DEV_USER_EMAIL: optional,
+
+    CORS_ORIGINS: z
+      .string()
+      .default('')
+      .transform((s) =>
+        s
+          .split(',')
+          .map((o) => o.trim())
+          .filter(Boolean)
+      )
+  })
+  .superRefine((env, ctx) => {
+    if (env.AUTH_MODE === 'dev' && env.NODE_ENV === 'production') {
+      ctx.addIssue({ code: 'custom', path: ['AUTH_MODE'], message: 'AUTH_MODE=dev trusts a request header for identity and is refused when NODE_ENV=production.' });
+    }
+    if (env.AUTH_MODE === 'aava') {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['AUTH_MODE'],
+        message: 'AUTH_MODE=aava is not available yet: the AAVA token decryption (UserDetailsDecryptor in aava-core-java-starter) has not been ported. See docs/ANALYSIS.md.'
+      });
+    }
+  });
+
+export type Env = z.infer<typeof envSchema>;
+
+/** Used by ConfigModule: fails startup with a readable list of every bad setting. */
+export function validateEnv(raw: Record<string, unknown>): Env {
+  const result = envSchema.safeParse(raw);
+  if (!result.success) {
+    const lines = result.error.issues.map((i) => `  - ${i.path.join('.') || '(env)'}: ${i.message}`);
+    throw new Error(`Invalid configuration:\n${lines.join('\n')}`);
+  }
+  return result.data;
+}

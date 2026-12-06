@@ -1,0 +1,7 @@
+# Liquibase scripts that build the product schema, in the order changelog-master.yaml runs them.
+# Paths are relative to <aava-core-data-db-scripts>/dbmigration. Regenerate this list when a release adds product DDL.
+# Only DDL is listed: the two 5.5/5.6 DML scripts in the same release insert agent/workflow data into other schemas.
+resources/scripts/init/product/1.1_product_ddl.sql
+resources/scripts/byRelease/2.2.0.0/4.1_aava_ps_ddl.sql
+resources/scripts/byRelease/2.2.1.0/5.3_PS_DDL_1.sql
+resources/scripts/byRelease/2.2.1.0/5.4_PS_DDL_new.sql

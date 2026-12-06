@@ -1,0 +1,22 @@
+# Not uploaded to Vercel. Settings come from the project's environment variables, never from files.
+.env
+.env.*
+!.env.example
+
+# Rebuilt on Vercel
+dist/
+*.tsbuildinfo
+coverage/
+
+# Not needed at runtime
+test/
+docs/
+scripts/
+drizzle-pull/
+drizzle.config.ts
+jest.config.js
+Dockerfile
+.vscode/
+.idea/
+*.log
+.DS_Store
