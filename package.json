@@ -22,7 +22,8 @@
     "db:migrate-studio": "bash scripts/db/migrate-studio.sh",
     "db:seed-studio": "bash scripts/db/seed-studio-dev.sh",
     "db:pull-studio": "drizzle-kit pull --config drizzle.studio.config.ts && node scripts/db/sync-schema.mjs studio",
-    "deploy:prod": "npm install && npm run build && vercel --prod"
+    "deploy:prod": "npm install && npm run build && vercel --prod",
+    "ai:stand-in": "ts-node --transpile-only scripts/dev/fake-ai-platform.ts"
   },
   "dependencies": {
     "@nestjs/common": "11.2.12",

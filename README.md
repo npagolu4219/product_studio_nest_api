@@ -63,6 +63,12 @@ test/                         end-to-end tests against the local _test database
 5. **Keep the Java response shape** (field names, nulls included, dates as `2026-12-04T09:58:12.12345`), and
    cover it with an e2e test.
 
+## AI chat
+
+Chat replies in the app can come from the AAVA AI platform: the agent fabric service (`AI_PROVIDER=fabric`) or a
+named platform agent, called the way the Java service calls its agents (`AI_PROVIDER=agent`). The API grounds
+each answer in the project's facts from the database. Off by default. See [docs/AI_INTEGRATION.md](docs/AI_INTEGRATION.md).
+
 ## Studio schema (new tables for the app)
 
 The `studio` schema holds what the Angular app keeps in browser storage today: projects, chats, documents,

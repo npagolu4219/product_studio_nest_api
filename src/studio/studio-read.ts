@@ -41,7 +41,7 @@ export async function readProjects(tx: Tx, ctx: StudioContext, only?: string[]):
         from access group by project_id
     )
     select p.id, p.legacy_id, p.name, p.description, p.status, p.color_index, p.progress, p.tags, p.jira_key, p.ado_project,
-           p.memory_auto_update, p.created_at, p.updated_at, b.role,
+           p.memory_auto_update, p.created_at, p.updated_at, p.rag_collections, b.role,
            coalesce(o.display_name, '') as owner_name,
            coalesce((select array_agg(u.display_name order by (u.id = p.owner_id) desc, pm.added_at)
                        from studio.project_members pm join studio.users u on u.id = pm.user_id
@@ -80,7 +80,8 @@ export async function readProjects(tx: Tx, ctx: StudioContext, only?: string[]):
     ...(r['ado_project'] ? { adoProject: r['ado_project'] as string } : {}),
     memoryAutoUpdate: r['memory_auto_update'] as boolean,
     colorIndex: (r['color_index'] as number | null) ?? null,
-    role: r['role'] as ProjectDto['role']
+    role: r['role'] as ProjectDto['role'],
+    ragCollections: (r['rag_collections'] as string[]) ?? []
   }));
 }
 

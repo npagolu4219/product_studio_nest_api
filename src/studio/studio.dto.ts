@@ -28,11 +28,13 @@ const projectFields = {
   /** People on the project (besides the owner). */
   memberIds: z.array(ref).max(200),
   /** Tools the project uses. */
-  integrations: z.array(z.enum(PROVIDERS)).max(PROVIDERS.length)
+  integrations: z.array(z.enum(PROVIDERS)).max(PROVIDERS.length),
+  /** Vector-store collections the project's chat searches (agent fabric retrieval). Empty = the server default. */
+  ragCollections: z.array(z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._-]{1,61}[A-Za-z0-9]$/, 'Collection names are 3–63 letters, digits, dots, dashes or underscores')).max(10)
 };
 export const createProjectSchema = z.object({ id: uuid.optional(), ...projectFields }).partial({
   description: true, status: true, colorIndex: true, progress: true, tags: true, memoryAutoUpdate: true,
-  jiraKey: true, adoProject: true, memberIds: true, integrations: true
+  jiraKey: true, adoProject: true, memberIds: true, integrations: true, ragCollections: true
 });
 export const updateProjectSchema = z.object(projectFields).partial().refine((v) => Object.keys(v).length > 0, 'Nothing to change');
 export type CreateProject = z.infer<typeof createProjectSchema>;
@@ -105,6 +107,7 @@ export interface ProjectDto {
   memoryAutoUpdate: boolean;
   colorIndex: number | null;
   role: 'owner' | 'editor' | 'viewer';
+  ragCollections: string[];
 }
 
 export interface PersonDto {

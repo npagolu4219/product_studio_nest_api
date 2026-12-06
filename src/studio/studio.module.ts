@@ -7,6 +7,7 @@ import { StudioController } from './studio.controller';
 
 @Module({
   controllers: [StudioController],
-  providers: [StudioAccessService, BootstrapService, ProjectsService, PeopleTeamsService]
+  providers: [StudioAccessService, BootstrapService, ProjectsService, PeopleTeamsService],
+  exports: [StudioAccessService]
 })
 export class StudioModule {}

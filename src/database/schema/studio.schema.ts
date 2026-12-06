@@ -2,7 +2,7 @@
 // Do not edit by hand: change db/studio migrations, reload the local DB, and pull again.
 // Tables of the studio schema.
 /* eslint-disable */
-import { pgSchema, text, timestamp, uniqueIndex, index, foreignKey, pgPolicy, check, uuid, smallint, boolean, jsonb, unique, integer, bigint, date, inet, char, primaryKey } from "drizzle-orm/pg-core";
+import { pgSchema, text, timestamp, uniqueIndex, foreignKey, pgPolicy, check, uuid, smallint, index, boolean, jsonb, unique, integer, bigint, date, inet, char, primaryKey } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 
 export const studio = pgSchema("studio");
@@ -13,50 +13,6 @@ export const schemaMigrations = studio.table("schema_migrations", {
 	checksum: text().notNull(),
 	appliedAt: timestamp("applied_at", { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
 });
-
-export const projects = studio.table("projects", {
-	id: uuid().defaultRandom().primaryKey().notNull(),
-	tenantId: uuid("tenant_id").notNull(),
-	name: text().notNull(),
-	description: text().default('').notNull(),
-	status: text().default('active').notNull(),
-	ownerId: uuid("owner_id"),
-	colorIndex: smallint("color_index"),
-	progress: smallint().default(0).notNull(),
-	tags: text().array().default([]).notNull(),
-	jiraKey: text("jira_key"),
-	adoProject: text("ado_project"),
-	memoryAutoUpdate: boolean("memory_auto_update").default(false).notNull(),
-	createdBy: uuid("created_by"),
-	createdAt: timestamp("created_at", { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
-	updatedAt: timestamp("updated_at", { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
-	archivedAt: timestamp("archived_at", { withTimezone: true, mode: 'string' }),
-	legacyId: text("legacy_id"),
-}, (table) => [
-	uniqueIndex("projects_legacy_uq").using("btree", table.tenantId.asc().nullsLast().op("text_ops"), table.legacyId.asc().nullsLast().op("uuid_ops")).where(sql`(legacy_id IS NOT NULL)`),
-	index("projects_tenant_idx").using("btree", table.tenantId.asc().nullsLast().op("uuid_ops"), table.updatedAt.desc().nullsFirst().op("uuid_ops")).where(sql`(archived_at IS NULL)`),
-	foreignKey({
-			columns: [table.createdBy],
-			foreignColumns: [users.id],
-			name: "projects_created_by_fkey"
-		}).onDelete("set null"),
-	foreignKey({
-			columns: [table.ownerId],
-			foreignColumns: [users.id],
-			name: "projects_owner_id_fkey"
-		}).onDelete("set null"),
-	foreignKey({
-			columns: [table.tenantId],
-			foreignColumns: [tenants.id],
-			name: "projects_tenant_id_fkey"
-		}).onDelete("cascade"),
-	pgPolicy("tenant_isolation", { as: "permissive", for: "all", to: ["public"], using: sql`(tenant_id = studio.current_tenant_id())`, withCheck: sql`(tenant_id = studio.current_tenant_id())`  }),
-	check("projects_color_index_check", sql`(color_index >= 0) AND (color_index <= 31)`),
-	check("projects_description_check", sql`length(description) <= 500`),
-	check("projects_name_check", sql`(length(TRIM(BOTH FROM name)) >= 1) AND (length(TRIM(BOTH FROM name)) <= 80)`),
-	check("projects_progress_check", sql`(progress >= 0) AND (progress <= 100)`),
-	check("projects_status_check", sql`status = ANY (ARRAY['active'::text, 'paused'::text, 'completed'::text, 'draft'::text])`),
-]);
 
 export const teams = studio.table("teams", {
 	id: uuid().defaultRandom().primaryKey().notNull(),
@@ -114,6 +70,52 @@ export const users = studio.table("users", {
 	check("users_email_check", sql`email ~ '^[^@\s]+@[^@\s]+\.[^@\s]+$'::text`),
 	check("users_initials_check", sql`length(initials) <= 3`),
 	check("users_status_check", sql`status = ANY (ARRAY['invited'::text, 'active'::text, 'deactivated'::text])`),
+]);
+
+export const projects = studio.table("projects", {
+	id: uuid().defaultRandom().primaryKey().notNull(),
+	tenantId: uuid("tenant_id").notNull(),
+	name: text().notNull(),
+	description: text().default('').notNull(),
+	status: text().default('active').notNull(),
+	ownerId: uuid("owner_id"),
+	colorIndex: smallint("color_index"),
+	progress: smallint().default(0).notNull(),
+	tags: text().array().default([]).notNull(),
+	jiraKey: text("jira_key"),
+	adoProject: text("ado_project"),
+	memoryAutoUpdate: boolean("memory_auto_update").default(false).notNull(),
+	createdBy: uuid("created_by"),
+	createdAt: timestamp("created_at", { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
+	updatedAt: timestamp("updated_at", { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
+	archivedAt: timestamp("archived_at", { withTimezone: true, mode: 'string' }),
+	legacyId: text("legacy_id"),
+	ragCollections: text("rag_collections").array().default([]).notNull(),
+}, (table) => [
+	uniqueIndex("projects_legacy_uq").using("btree", table.tenantId.asc().nullsLast().op("text_ops"), table.legacyId.asc().nullsLast().op("uuid_ops")).where(sql`(legacy_id IS NOT NULL)`),
+	index("projects_tenant_idx").using("btree", table.tenantId.asc().nullsLast().op("uuid_ops"), table.updatedAt.desc().nullsFirst().op("uuid_ops")).where(sql`(archived_at IS NULL)`),
+	foreignKey({
+			columns: [table.createdBy],
+			foreignColumns: [users.id],
+			name: "projects_created_by_fkey"
+		}).onDelete("set null"),
+	foreignKey({
+			columns: [table.ownerId],
+			foreignColumns: [users.id],
+			name: "projects_owner_id_fkey"
+		}).onDelete("set null"),
+	foreignKey({
+			columns: [table.tenantId],
+			foreignColumns: [tenants.id],
+			name: "projects_tenant_id_fkey"
+		}).onDelete("cascade"),
+	pgPolicy("tenant_isolation", { as: "permissive", for: "all", to: ["public"], using: sql`(tenant_id = studio.current_tenant_id())`, withCheck: sql`(tenant_id = studio.current_tenant_id())`  }),
+	check("projects_color_index_check", sql`(color_index >= 0) AND (color_index <= 31)`),
+	check("projects_description_check", sql`length(description) <= 500`),
+	check("projects_name_check", sql`(length(TRIM(BOTH FROM name)) >= 1) AND (length(TRIM(BOTH FROM name)) <= 80)`),
+	check("projects_progress_check", sql`(progress >= 0) AND (progress <= 100)`),
+	check("projects_rag_collections_check", sql`(cardinality(rag_collections) <= 10) AND (array_to_string(rag_collections, ','::text) ~ '^([A-Za-z0-9][A-Za-z0-9._-]{1,61}[A-Za-z0-9](,|$))*$'::text)`),
+	check("projects_status_check", sql`status = ANY (ARRAY['active'::text, 'paused'::text, 'completed'::text, 'draft'::text])`),
 ]);
 
 export const userPreferences = studio.table("user_preferences", {

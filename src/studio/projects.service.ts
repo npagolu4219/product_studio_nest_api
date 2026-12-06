@@ -45,6 +45,7 @@ export class ProjectsService {
             jiraKey: input.jiraKey ?? null,
             adoProject: input.adoProject ?? null,
             memoryAutoUpdate: input.memoryAutoUpdate ?? false,
+            ragCollections: input.ragCollections ?? [],
             createdBy: ctx.userId
           })
           .returning({ id: projects.id });

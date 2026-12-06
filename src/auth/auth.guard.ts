@@ -43,7 +43,8 @@ export class AuthGuard implements CanActivate {
     const header = req.header(DEV_USER_HEADER)?.trim();
     const email = (header || this.devFallback).toLowerCase();
     if (!isEmail(email)) throw new UnauthorizedException(`${DEV_USER_HEADER} must be an email address`);
-    req.user = { email };
+    const authorization = req.header('authorization')?.trim();
+    req.user = { email, ...(authorization ? { authorization } : {}) };
     return true;
   }
 }
