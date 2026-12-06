@@ -12,7 +12,7 @@ coverage/
 junit.xml
 
 # Environment: real values never go into git. Only the template is committed.
-.env
+!.env
 .env.*
 !.env.example
 

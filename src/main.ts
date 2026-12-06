@@ -12,9 +12,10 @@ async function bootstrap(): Promise<void> {
   const config = app.get(ConfigService<Env, true>);
   const port = config.get('PORT', { infer: true });
   await app.listen(port);
+  const base = config.get('PUBLIC_URL', { infer: true }) ?? `http://localhost:${port}`;
   const log = new Logger('Bootstrap');
-  log.log(`Listening on http://localhost:${port}  (health: /api/product/health)`);
-  if (config.get('NODE_ENV', { infer: true }) !== 'production') log.log(`API docs: http://localhost:${port}/api/product/docs`);
+  log.log(`Listening on ${base}  (health: ${base}/api/product/health)`);
+  if (config.get('NODE_ENV', { infer: true }) !== 'production') log.log(`API docs: ${base}/api/product/docs`);
 }
 
 void bootstrap();

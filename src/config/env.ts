@@ -15,6 +15,12 @@ export const envSchema = z
   .object({
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
     PORT: z.coerce.number().int().positive().default(8041),
+    /** Where the API is reachable from outside, e.g. https://product-studio-nest-api.vercel.app. Used in logs. */
+    PUBLIC_URL: z
+      .string()
+      .optional()
+      .transform((v) => (v && v.trim() ? v.trim().replace(/\/+$/, '') : undefined))
+      .pipe(z.url({ protocol: /^https?$/ }).optional()),
 
     DB_HOST: z.string().default('localhost'),
     DB_PORT: z.coerce.number().int().positive().default(5432),
