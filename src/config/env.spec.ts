@@ -13,6 +13,12 @@ describe('validateEnv', () => {
     expect(() => validateEnv({ NODE_ENV: 'production', AUTH_MODE: 'dev' })).toThrow(/AUTH_MODE=dev/);
   });
 
+  it('allows dev auth in production only with the explicit demo override', () => {
+    expect(() => validateEnv({ NODE_ENV: 'production', AUTH_MODE: 'dev', ALLOW_DEV_AUTH_IN_PRODUCTION: 'false' })).toThrow(/AUTH_MODE=dev/);
+    const env = validateEnv({ NODE_ENV: 'production', AUTH_MODE: 'dev', ALLOW_DEV_AUTH_IN_PRODUCTION: 'true' });
+    expect(env.ALLOW_DEV_AUTH_IN_PRODUCTION).toBe(true);
+  });
+
   it('refuses the not-yet-ported AAVA auth mode', () => {
     expect(() => validateEnv({ AUTH_MODE: 'aava' })).toThrow(/not available yet/);
   });

@@ -25,6 +25,8 @@ export const envSchema = z
     DB_POOL_MAX: z.coerce.number().int().positive().default(10),
 
     AUTH_MODE: z.enum(['dev', 'aava']).default('dev'),
+    /** Demo deployments only: lets AUTH_MODE=dev run with NODE_ENV=production. Anyone can then act as any user. */
+    ALLOW_DEV_AUTH_IN_PRODUCTION: bool,
     DEV_USER_EMAIL: optional,
     /** Workspace (studio.tenants.slug) callers belong to in dev mode. Real sign-in will carry the tenant. */
     DEV_TENANT_SLUG: z.string().regex(/^[a-z0-9][a-z0-9-]{1,62}$/).default('demo'),
@@ -40,8 +42,14 @@ export const envSchema = z
       )
   })
   .superRefine((env, ctx) => {
-    if (env.AUTH_MODE === 'dev' && env.NODE_ENV === 'production') {
-      ctx.addIssue({ code: 'custom', path: ['AUTH_MODE'], message: 'AUTH_MODE=dev trusts a request header for identity and is refused when NODE_ENV=production.' });
+    if (env.AUTH_MODE === 'dev' && env.NODE_ENV === 'production' && !env.ALLOW_DEV_AUTH_IN_PRODUCTION) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['AUTH_MODE'],
+        message:
+          'AUTH_MODE=dev trusts a request header for identity and is refused when NODE_ENV=production. ' +
+          'For a demo deployment with sample data only, set ALLOW_DEV_AUTH_IN_PRODUCTION=true.'
+      });
     }
     if (env.AUTH_MODE === 'aava') {
       ctx.addIssue({

@@ -12,7 +12,7 @@ import { DEFAULT_DEV_EMAIL, DEV_USER_HEADER, isEmail, type RequestUser } from '.
  *
  * Modes:
  *  - dev:  identity comes from the X-Dev-User-Email header, else DEV_USER_EMAIL, else the default dev user.
- *          Refused at startup when NODE_ENV=production (see config/env.ts).
+ *          Refused at startup when NODE_ENV=production, unless ALLOW_DEV_AUTH_IN_PRODUCTION=true (demo only).
  *  - aava: the AAVA token decryption the Java service uses. Not ported yet; startup refuses it.
  */
 @Injectable()
@@ -24,7 +24,15 @@ export class AuthGuard implements CanActivate {
     config: ConfigService<Env, true>
   ) {
     this.devFallback = config.get('DEV_USER_EMAIL', { infer: true }) ?? DEFAULT_DEV_EMAIL;
-    new Logger('Auth').warn('AUTH_MODE=dev: callers say who they are with the X-Dev-User-Email header. Local development only.');
+    const log = new Logger('Auth');
+    if (config.get('NODE_ENV', { infer: true }) === 'production') {
+      log.warn(
+        'INSECURE DEMO MODE: AUTH_MODE=dev is running in production (ALLOW_DEV_AUTH_IN_PRODUCTION=true). ' +
+          'Anyone can act as any user with the X-Dev-User-Email header. Use with sample data only.'
+      );
+    } else {
+      log.warn('AUTH_MODE=dev: callers say who they are with the X-Dev-User-Email header. Local development only.');
+    }
   }
 
   canActivate(ctx: ExecutionContext): boolean {
