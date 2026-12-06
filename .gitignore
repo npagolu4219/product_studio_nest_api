@@ -38,3 +38,6 @@ Thumbs.db
 # Local scratch
 tmp/
 temp/
+
+# Empty static output folder created by the Vercel build
+public/
