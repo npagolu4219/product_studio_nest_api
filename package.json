@@ -21,7 +21,8 @@
     "db:pull": "drizzle-kit pull && node scripts/db/sync-schema.mjs product",
     "db:migrate-studio": "bash scripts/db/migrate-studio.sh",
     "db:seed-studio": "bash scripts/db/seed-studio-dev.sh",
-    "db:pull-studio": "drizzle-kit pull --config drizzle.studio.config.ts && node scripts/db/sync-schema.mjs studio"
+    "db:pull-studio": "drizzle-kit pull --config drizzle.studio.config.ts && node scripts/db/sync-schema.mjs studio",
+    "deploy:prod": "npm install && npm run build && vercel --prod"
   },
   "dependencies": {
     "@nestjs/common": "11.2.12",
