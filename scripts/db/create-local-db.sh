@@ -3,7 +3,7 @@
 # Local only: refuses to run against anything but localhost.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-[ -f .env ] && set -a && . ./.env && set +a
+. scripts/db/_env.sh   # .env, without overriding variables already set
 
 DB_HOST="${DB_HOST:-localhost}"; DB_PORT="${DB_PORT:-5432}"; DB_NAME="${DB_NAME:-prodstudio_nest_dev}"
 case "$DB_HOST" in localhost|127.0.0.1|::1) ;; *) echo "Refusing: DB_HOST=$DB_HOST is not local." >&2; exit 1 ;; esac

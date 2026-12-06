@@ -5,7 +5,7 @@ set -euo pipefail
 DEFAULT_DEV_EMAIL="dev.user""@""example.test"
 OTHER_EMAIL="someone.else""@""example.test"
 cd "$(dirname "$0")/../.."
-[ -f .env ] && set -a && . ./.env && set +a
+. scripts/db/_env.sh   # .env, without overriding variables already set
 DB_HOST="${DB_HOST:-localhost}"; DB_PORT="${DB_PORT:-5432}"; DB_NAME="${DB_NAME:-prodstudio_nest_dev}"
 case "$DB_HOST" in localhost|127.0.0.1|::1) ;; *) echo "Refusing: DB_HOST=$DB_HOST is not local." >&2; exit 1 ;; esac
 export PGHOST="$DB_HOST" PGPORT="$DB_PORT"

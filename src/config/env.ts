@@ -26,6 +26,8 @@ export const envSchema = z
 
     AUTH_MODE: z.enum(['dev', 'aava']).default('dev'),
     DEV_USER_EMAIL: optional,
+    /** Workspace (studio.tenants.slug) callers belong to in dev mode. Real sign-in will carry the tenant. */
+    DEV_TENANT_SLUG: z.string().regex(/^[a-z0-9][a-z0-9-]{1,62}$/).default('demo'),
 
     CORS_ORIGINS: z
       .string()

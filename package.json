@@ -17,8 +17,11 @@
     "db:create": "bash scripts/db/create-local-db.sh",
     "db:load-ddl": "bash scripts/db/load-product-ddl.sh",
     "db:seed": "bash scripts/db/seed-dev.sh",
-    "db:reset": "bash scripts/db/create-local-db.sh --recreate && bash scripts/db/load-product-ddl.sh && bash scripts/db/seed-dev.sh",
-    "db:pull": "drizzle-kit pull && node scripts/db/sync-schema.mjs"
+    "db:reset": "bash scripts/db/create-local-db.sh --recreate && bash scripts/db/load-product-ddl.sh && bash scripts/db/migrate-studio.sh && bash scripts/db/seed-dev.sh && bash scripts/db/seed-studio-dev.sh",
+    "db:pull": "drizzle-kit pull && node scripts/db/sync-schema.mjs product",
+    "db:migrate-studio": "bash scripts/db/migrate-studio.sh",
+    "db:seed-studio": "bash scripts/db/seed-studio-dev.sh",
+    "db:pull-studio": "drizzle-kit pull --config drizzle.studio.config.ts && node scripts/db/sync-schema.mjs studio"
   },
   "dependencies": {
     "@nestjs/common": "11.2.12",

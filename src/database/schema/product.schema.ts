@@ -1,6 +1,6 @@
 // GENERATED from the product schema by `npm run db:pull` (drizzle-kit pull + scripts/db/sync-schema.mjs).
 // Do not edit by hand: change the Liquibase scripts, reload the local DB, and pull again.
-// Tables and sequences of the product schema.
+// Tables of the product schema.
 /* eslint-disable */
 import { pgSchema, index, bigserial, varchar, bigint, integer, text, timestamp, boolean, foreignKey, jsonb, unique } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";

@@ -63,6 +63,12 @@ test/                         end-to-end tests against the local _test database
 5. **Keep the Java response shape** (field names, nulls included, dates as `2026-12-04T09:58:12.12345`), and
    cover it with an e2e test.
 
+## Studio schema (new tables for the app)
+
+The `studio` schema holds what the Angular app keeps in browser storage today: projects, chats, documents,
+Product Memory, teams, integrations, jobs, notifications and PM Buddy (42 tables, with row-level security per
+tenant). See [docs/STUDIO_SCHEMA.md](docs/STUDIO_SCHEMA.md).
+
 ## Commands
 
 | Command | What it does |
@@ -74,6 +80,8 @@ test/                         end-to-end tests against the local _test database
 | `npm run db:reset` | drop and rebuild both local databases, then seed |
 | `npm run db:load-ddl` | build the product schema from Liquibase (skips a DB that already has it) |
 | `npm run db:seed` | (re)insert the sample PRDs |
+| `npm run db:migrate-studio` | apply new `db/studio` migrations to the dev and test databases |
+| `npm run db:seed-studio` | (re)load the studio demo tenant |
 | `npm run db:pull` | regenerate `src/database/schema` from the local database |
 
 All `db:*` scripts refuse to run against anything but localhost.

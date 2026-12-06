@@ -5,7 +5,7 @@
 # Runs against DB_NAME and DB_NAME_test. Local only.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-[ -f .env ] && set -a && . ./.env && set +a
+. scripts/db/_env.sh   # .env, without overriding variables already set
 
 DB_HOST="${DB_HOST:-localhost}"; DB_PORT="${DB_PORT:-5432}"; DB_NAME="${DB_NAME:-prodstudio_nest_dev}"
 LIQUIBASE_DIR="${LIQUIBASE_DIR:-$HOME/codebase/aava-core-data-db-scripts/dbmigration}"
